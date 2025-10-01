@@ -44,12 +44,12 @@
 <nav>
     <div class="logo">
         <a href="home.html">
-            <img src="http://localhost/restoran/images/logo.jpg" alt="Logo Resto Magrib">
+            <img src="http://localhost/resto/images/logo.jpg" alt="Logo Resto Magrib">
         </a>
     </div>
     <ul>
-        <li><a href="http://localhost/restoran/">Home</a></li>
-        <li><a href="http://localhost/restoran/Menu/">Menu</a></li>
-        <li><a href="http://localhost/restoran//Order/">Order</a></li>
+        <li><a href="http://localhost/resto/">Home</a></li>
+        <li><a href="http://localhost/resto/Menu/">Menu</a></li>
+        <li><a href="http://localhost/resto/Order/">Order</a></li>
     </ul>
 </nav>

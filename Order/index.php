@@ -1,27 +1,14 @@
 <?php
 include '../connection/koneksi.php';
-if (!isset($_GET['order'])) {
-  header("Location: ../Menu");
-  echo "
-  <script>
-  alert('Silahkan pilih menu terlebih dahulu');
-  window.location.href = '../Menu';
-  </script>
-  ";
-  exit;
-}
 ?>
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Order Food - Multi Menu</title>
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" />
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 
 <body>
@@ -46,12 +33,13 @@ if (!isset($_GET['order'])) {
 
         <label for="nama_makanan">Pilihan Menu:</label>
         <select id="nama_makanan" name="nama_makanan_single">
-          <?php $menu = mysqli_query($conn, "SELECT * FROM menu WHERE id = " . $_GET['order'] . "");
-          while ($row = mysqli_fetch_array($menu)) : ?>
-            <option
-              value="<?= $row['nama'] ?>"
-              data-harga="<?= $row['harga'] ?>">
-              <?= $row['nama'] . ' - ' . $row['harga'] ?>
+          <option value="">-- Pilih Menu --</option>
+          <?php
+          $menu = mysqli_query($conn, "SELECT * FROM menu");
+          while ($row = mysqli_fetch_array($menu)) :
+          ?>
+            <option value="<?= $row['nama'] ?>" data-harga="<?= $row['harga'] ?>">
+              <?= $row['nama'] . ' - Rp ' . number_format($row['harga'], 0, ',', '.') ?>
             </option>
           <?php endwhile; ?>
         </select>
@@ -76,7 +64,7 @@ if (!isset($_GET['order'])) {
 
         <div class="total-price" id="totalPriceContainer" style="display: none;">
           <span>Total Harga:</span>
-          <span id="totalHarga">Rp.0</span>
+          <span id="totalHarga">Rp 0</span>
         </div>
 
         <div id="hiddenInputsContainer"></div>
@@ -84,14 +72,26 @@ if (!isset($_GET['order'])) {
         <label for="alamat" style="margin-top: 20px;">Alamat Pengiriman:</label>
         <textarea id="alamat" name="alamat" required></textarea>
 
+        <!-- Pembayaran dengan QR Wallet -->
+        <label for="metode_pembayaran">Metode Pembayaran:</label>
+        <select id="metode_pembayaran" name="metode_pembayaran" required>
+          <option value="">-- Pilih Metode --</option>
+          <option value="QR Wallet">QR Wallet (QRIS/OVO/DANA)</option>
+        </select>
+
+        <div id="qrSection" style="display: none; margin: 20px 0;">
+          <p>Silakan scan QR Code di bawah ini untuk melakukan pembayaran:</p>
+          <img src="../assets/qr_wallet_example.png" alt="QR Wallet" style="max-width: 300px; border: 1px solid #ccc;" />
+          <p><strong>Catatan:</strong> Masukkan Nama Pengirim sesuai akun dompet digital Anda di bawah ini:</p>
+          <input type="text" name="nama_pengirim" placeholder="Nama Pengirim (Akun Wallet)" />
+        </div>
+
         <button type="submit" class="btn-submit">Order Now</button>
       </form>
     </div>
   </div>
 
-  <!-- script sama seperti sebelumnya -->
   <script>
-    // Fungsi format rupiah
     function formatRupiah(angka) {
       return "Rp " + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     }
@@ -104,6 +104,8 @@ if (!isset($_GET['order'])) {
     const totalHargaSpan = document.getElementById("totalHarga");
     const totalPriceContainer = document.getElementById("totalPriceContainer");
     const hiddenInputsContainer = document.getElementById("hiddenInputsContainer");
+    const metodeSelect = document.getElementById("metode_pembayaran");
+    const qrSection = document.getElementById("qrSection");
 
     let orderItems = [];
 
@@ -134,7 +136,6 @@ if (!isset($_GET['order'])) {
           <td>${formatRupiah(subtotal)}</td>
           <td><button type="button" class="btn-remove" data-index="${index}">Hapus</button></td>
         `;
-
         orderTableBody.appendChild(tr);
 
         hiddenInputsContainer.innerHTML += `
@@ -175,11 +176,7 @@ if (!isset($_GET['order'])) {
       if (existingIndex >= 0) {
         orderItems[existingIndex].jumlah += jumlah;
       } else {
-        orderItems.push({
-          nama,
-          jumlah,
-          harga
-        });
+        orderItems.push({ nama, jumlah, harga });
       }
 
       jumlahInput.value = 1;
@@ -188,8 +185,11 @@ if (!isset($_GET['order'])) {
       updateOrderTable();
     });
 
+    metodeSelect.addEventListener("change", () => {
+      qrSection.style.display = metodeSelect.value === "QR Wallet" ? "block" : "none";
+    });
+
     updateOrderTable();
   </script>
 </body>
-
 </html>
